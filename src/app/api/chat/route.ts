@@ -35,7 +35,7 @@ async function callOpenRouter(
       body: JSON.stringify({
         model: model,           // Modelo que queremos usar
         messages: messages,     // Historial completo de conversación
-        max_tokens: 500,        // Máximo de palabras a generar
+        max_tokens: 400,        // Máximo de palabras a generar
         temperature: 0.7        // Creatividad (0=robótico, 1=creativo)
       })
     }
