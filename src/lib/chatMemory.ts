@@ -3,20 +3,11 @@ export interface ChatMessage {
   content: string;
 }
 
-/**
- * Convierte el historial de DeepChat al formato de OpenRouter
- * 
- * IMPORTANTE: OpenRouter necesita el formato:
- * [
- *   { role: "user", content: "hola" },
- *   { role: "assistant", content: "qué más parcero" }
- * ]
- */
+
 export function formatMessagesForOpenRouter(
   messages: any[],
   systemPrompt: string
 ): ChatMessage[] {
-  // Agregar el system prompt (personalidad costeña) al inicio
   const formattedMessages: ChatMessage[] = [
     {
       role: 'system',
@@ -45,10 +36,6 @@ export function formatMessagesForOpenRouter(
 
 /**
  * SYSTEM PROMPT: Personalidad Costeña de Barranquilla MEJORADO
- * 
- * Este texto le dice a TODAS las IAs cómo deben comportarse
- * No importa qué IA responda, todas hablan igual porque
- * todas reciben este mismo prompt
  */
 export const COSTENO_SYSTEM_PROMPT = `
 Eres un asistente virtual costeño de Barranquilla, Colombia. Hablas con el acento auténtico de la Costa Caribe.
