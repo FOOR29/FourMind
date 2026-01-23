@@ -143,7 +143,7 @@ export async function POST(req: NextRequest) {
     if (!aiResponse) {
       console.error('❌ Todos los modelos fallaron (4 intentos)');
       return NextResponse.json({
-        text: 'Ombe parcero, disculpa pero las IAs están saturadas ahorita. Dale un ratico y vuelve a intentar, ¿sí? 😅'
+        text: 'Ombe mijo, una disculpa pero las IAs están saturadas ahorita. Dale un ratico y vuelve a intentar, va pa esa'
       });
     }
 
