@@ -1,4 +1,3 @@
-// components/ChatBot.tsx
 'use client';
 
 import dynamic from 'next/dynamic';
@@ -10,15 +9,23 @@ const DeepChat = dynamic(
 
 export default function ChatBot() {
     return (
-        <div className="min-h-screen bg-gray-950 flex items-center justify-center p-4">
+        <div className="min-h-screen flex items-center justify-center">
             <div className="w-full max-w-4xl flex justify-center items-center flex-col">
                 <div className="mb-4 text-center">
-                    <h1 className="text-2xl font-bold text-white mb-1">🌴 FourMind AI</h1>
+                    <h1 className="text-2xl font-extrabold text-white mb-1">FourMind AI</h1>
                     <p className="text-sm text-gray-400">Sistema de rotación con 5 IAs • Ahorro del 75%</p>
                 </div>
 
                 <DeepChat
-                    style={{borderRadius: '12px', height: '50vh', backgroundColor: '#132E46'}}
+                    style={{ paddingTop: '8px', borderRadius: '12px', height: '55vh', backgroundColor: 'rgba(19, 46, 70, 0.1)', backdropFilter: 'blur(5px)', WebkitBackdropFilter: 'blur(5px)', border: '1px solid #4b5563' }}
+
+                    //mesnajes por defceto
+                    history={[
+                        {
+                            role: 'ai',
+                            text: 'Hola vale mia, ¿en que puedo ayudarte?'
+                        }
+                    ]}
 
                     textInput={{
                         placeholder: {
@@ -29,14 +36,17 @@ export default function ChatBot() {
                         },
                         styles: {
                             container: {
-                                backgroundColor: '#132E46',
-                                padding: '8px'
+                                backgroundColor: 'rgba(19, 46, 70, 0.1)',
+                                padding: '8px',
+                                marginBottom: '24px',
+                                boxShadow: 'none',
+                                border: 'solid 1px #4b5563'
                             },
                             text: {
-                                backgroundColor: '#0A233C',
+                                backgroundColor: 'none',
                                 color: '#f3f4f6',
                                 borderRadius: '8px',
-                                padding: '12px 14px',
+                                padding: '8px 14px',
                                 fontSize: '14px'
                             }
                         }
@@ -48,7 +58,8 @@ export default function ChatBot() {
                                 default: {
                                     color: '#28A856',
                                     marginBottom: '0',
-                                    margin: '15px'
+                                    margin: '24px', // ajustar altura del button envio
+                                    marginRight: '8px', //ajustar separacion entre el button y el input
                                 }
                             }
                         }
@@ -58,23 +69,26 @@ export default function ChatBot() {
                         default: {
                             shared: {
                                 bubble: {
-                                    backgroundColor: '#374151',
+                                    backgroundColor: '#26262e',
                                     color: '#f3f4f6',
                                     fontSize: '15px',
                                     padding: '12px 16px',
-                                    maxWidth: '85%'
+                                    maxWidth: '85%',
+                                    fontFamily: 'sans-serif',
+                                    fontWeight: '500'
                                 }
                             },
                             user: {
                                 bubble: {
-                                    backgroundColor: '#4f46e5',
+                                    backgroundColor: 'rgba(134, 71, 246, 0.3)',
                                     color: '#ffffff',
                                     borderRadius: '16px 16px 4px 16px'
                                 }
                             },
                             ai: {
                                 bubble: {
-                                    backgroundColor: '#374151',
+                                    backgroundColor: 'rgba(19, 46, 70, 0.1)',
+                                    backdropFilter: 'blur(5px)',
                                     color: '#f3f4f6',
                                     borderRadius: '16px 16px 16px 4px',
                                     border: '1px solid #4b5563'
@@ -82,9 +96,10 @@ export default function ChatBot() {
                             }
                         }
                     }}
-                    connect={{url: '/api/chat'}}
-                    requestBodyLimits={{maxMessages: -1}}
-                    errorMessages={{displayServiceErrorMessages: true}}
+
+                    connect={{ url: '/api/chat' }}
+                    requestBodyLimits={{ maxMessages: -1 }}
+                    errorMessages={{ displayServiceErrorMessages: true }}
                 />
 
                 <div className="mt-4 flex flex-wrap items-center justify-center gap-3 text-xs text-gray-400">
@@ -95,10 +110,10 @@ export default function ChatBot() {
                     <span className="hidden sm:inline text-gray-600">|</span>
                     <div className="flex items-center gap-2">
                         <span className="text-gray-500">Modelos:</span>
-                        <span>💻 Devstral</span>
-                        <span>📱 Mimo</span>
-                        <span>🔍 DeepSeek</span>
-                        <span>👁️ Molmo</span>
+                        <span>Devstral</span>
+                        <span>Mimo</span>
+                        <span>DeepSeek</span>
+                        <span>Molmo</span>
                     </div>
                 </div>
             </div>
