@@ -39,7 +39,7 @@ export function getModelDisplayName(model: string): string {
     if (model.includes('mimo')) return '📱 Xiaomi Mimo';
     if (model.includes('deepseek')) return '🔍 DeepSeek Chimera';
     if (model.includes('molmo')) return '👁️ Molmo Vision';
-    if (model.includes('Qwen3')) return '👑 Qwen';
+    if (model.includes('GLM')) return '👑 GLM 4.5 Air';
     return '🤖 IA';
 }
 

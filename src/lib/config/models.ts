@@ -3,5 +3,5 @@ export const FREE_MODELS = [
     "xiaomi/mimo-v2-flash:free",                   // Modelo 2: Xiaomi Mimo
     "tngtech/deepseek-r1t2-chimera:free",          // Modelo 3: DeepSeek Chimera
     "allenai/molmo-2-8b:free",                     // Modelo 4: Molmo
-    "qwen/qwen3-coder:free"                        // Modelo 5: Qwen3
+    "z-ai/glm-4.5-air:free"                        // Modelo 5: GLM 4.5 Air
 ] as const;
