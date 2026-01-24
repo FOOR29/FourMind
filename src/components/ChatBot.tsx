@@ -17,7 +17,15 @@ export default function ChatBot() {
                 </div>
 
                 <DeepChat
-                    style={{borderRadius: '12px', height: '50vh', backgroundColor: 'rgba(19, 46, 70, 0.1)',backdropFilter: 'blur(5px)',WebkitBackdropFilter: 'blur(5px)'}}
+                    style={{ paddingTop: '8px', borderRadius: '12px', height: '55vh', backgroundColor: 'rgba(19, 46, 70, 0.1)', backdropFilter: 'blur(5px)', WebkitBackdropFilter: 'blur(5px)', border: '1px solid #4b5563' }}
+
+                    //mesnajes por defceto
+                    history={[
+                        {
+                            role: 'ai',
+                            text: 'Hola vale mia, ¿en que puedo ayudarte?'
+                        }
+                    ]}
 
                     textInput={{
                         placeholder: {
@@ -30,12 +38,15 @@ export default function ChatBot() {
                             container: {
                                 backgroundColor: 'rgba(19, 46, 70, 0.1)',
                                 padding: '8px',
+                                marginBottom: '24px',
+                                boxShadow: 'none',
+                                border: 'solid 1px #4b5563'
                             },
                             text: {
-                                backgroundColor: 'rgba(19, 46, 70, 0.1)',
+                                backgroundColor: 'none',
                                 color: '#f3f4f6',
                                 borderRadius: '8px',
-                                padding: '12px 14px',
+                                padding: '8px 14px',
                                 fontSize: '14px'
                             }
                         }
@@ -47,7 +58,8 @@ export default function ChatBot() {
                                 default: {
                                     color: '#28A856',
                                     marginBottom: '0',
-                                    margin: '15px'
+                                    margin: '24px', // ajustar altura del button envio
+                                    marginRight: '8px', //ajustar separacion entre el button y el input
                                 }
                             }
                         }
@@ -61,12 +73,14 @@ export default function ChatBot() {
                                     color: '#f3f4f6',
                                     fontSize: '15px',
                                     padding: '12px 16px',
-                                    maxWidth: '85%'
+                                    maxWidth: '85%',
+                                    fontFamily: 'sans-serif',
+                                    fontWeight: '500'
                                 }
                             },
                             user: {
                                 bubble: {
-                                    backgroundColor: '#4f46e5',
+                                    backgroundColor: 'rgba(134, 71, 246, 0.3)',
                                     color: '#ffffff',
                                     borderRadius: '16px 16px 4px 16px'
                                 }
@@ -82,10 +96,10 @@ export default function ChatBot() {
                             }
                         }
                     }}
-                    
-                    connect={{url: '/api/chat'}}
-                    requestBodyLimits={{maxMessages: -1}}
-                    errorMessages={{displayServiceErrorMessages: true}}
+
+                    connect={{ url: '/api/chat' }}
+                    requestBodyLimits={{ maxMessages: -1 }}
+                    errorMessages={{ displayServiceErrorMessages: true }}
                 />
 
                 <div className="mt-4 flex flex-wrap items-center justify-center gap-3 text-xs text-gray-400">
@@ -96,10 +110,10 @@ export default function ChatBot() {
                     <span className="hidden sm:inline text-gray-600">|</span>
                     <div className="flex items-center gap-2">
                         <span className="text-gray-500">Modelos:</span>
-                        <span>💻 Devstral</span>
-                        <span>📱 Mimo</span>
-                        <span>🔍 DeepSeek</span>
-                        <span>👁️ Molmo</span>
+                        <span>Devstral</span>
+                        <span>Mimo</span>
+                        <span>DeepSeek</span>
+                        <span>Molmo</span>
                     </div>
                 </div>
             </div>
