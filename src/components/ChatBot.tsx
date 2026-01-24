@@ -9,15 +9,15 @@ const DeepChat = dynamic(
 
 export default function ChatBot() {
     return (
-        <div className="min-h-screen bg-gray-950 flex items-center justify-center p-4">
+        <div className="min-h-screen flex items-center justify-center">
             <div className="w-full max-w-4xl flex justify-center items-center flex-col">
                 <div className="mb-4 text-center">
-                    <h1 className="text-2xl font-bold text-white mb-1">🌴 FourMind AI</h1>
+                    <h1 className="text-2xl font-extrabold text-white mb-1">FourMind AI</h1>
                     <p className="text-sm text-gray-400">Sistema de rotación con 5 IAs • Ahorro del 75%</p>
                 </div>
 
                 <DeepChat
-                    style={{borderRadius: '12px', height: '50vh', backgroundColor: '#132E46'}}
+                    style={{borderRadius: '12px', height: '50vh', backgroundColor: 'rgba(19, 46, 70, 0.1)',backdropFilter: 'blur(5px)',WebkitBackdropFilter: 'blur(5px)'}}
 
                     textInput={{
                         placeholder: {
@@ -28,11 +28,11 @@ export default function ChatBot() {
                         },
                         styles: {
                             container: {
-                                backgroundColor: '#132E46',
-                                padding: '8px'
+                                backgroundColor: 'rgba(19, 46, 70, 0.1)',
+                                padding: '8px',
                             },
                             text: {
-                                backgroundColor: '#0A233C',
+                                backgroundColor: 'rgba(19, 46, 70, 0.1)',
                                 color: '#f3f4f6',
                                 borderRadius: '8px',
                                 padding: '12px 14px',
@@ -57,7 +57,7 @@ export default function ChatBot() {
                         default: {
                             shared: {
                                 bubble: {
-                                    backgroundColor: '#374151',
+                                    backgroundColor: '#26262e',
                                     color: '#f3f4f6',
                                     fontSize: '15px',
                                     padding: '12px 16px',
@@ -73,7 +73,8 @@ export default function ChatBot() {
                             },
                             ai: {
                                 bubble: {
-                                    backgroundColor: '#374151',
+                                    backgroundColor: 'rgba(19, 46, 70, 0.1)',
+                                    backdropFilter: 'blur(5px)',
                                     color: '#f3f4f6',
                                     borderRadius: '16px 16px 16px 4px',
                                     border: '1px solid #4b5563'
@@ -81,6 +82,7 @@ export default function ChatBot() {
                             }
                         }
                     }}
+                    
                     connect={{url: '/api/chat'}}
                     requestBodyLimits={{maxMessages: -1}}
                     errorMessages={{displayServiceErrorMessages: true}}
