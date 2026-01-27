@@ -35,11 +35,11 @@ export function getNextModels(maxAttempts: number = 3): string[] {
 
 // Nombres amigables para mostrar al usuario
 export function getModelDisplayName(model: string): string {
-    if (model.includes('devstral')) return '💻 Devstral';
-    if (model.includes('mimo')) return '📱 Xiaomi Mimo';
+    if (model.includes('Solar')) return '💻 Solar Pro';
+    if (model.includes('NVIDIA')) return '📱 NVIDIA NANO';
     if (model.includes('deepseek')) return '🔍 DeepSeek Chimera';
     if (model.includes('molmo')) return '👁️ Molmo Vision';
-    if (model.includes('GLM')) return '👑 GLM 4.5 Air';
+    if (model.includes('Gemini')) return '👑 Gemini Flash';
     return '🤖 IA';
 }
 

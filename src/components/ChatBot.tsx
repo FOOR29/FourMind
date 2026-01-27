@@ -110,10 +110,11 @@ export default function ChatBot() {
                     <span className="hidden sm:inline text-gray-600">|</span>
                     <div className="flex items-center gap-2">
                         <span className="text-gray-500">Modelos:</span>
-                        <span>Devstral</span>
-                        <span>Mimo</span>
+                        <span>solar</span>
+                        <span>nvidia</span>
                         <span>DeepSeek</span>
                         <span>Molmo</span>
+                        <span>Gemini</span>
                     </div>
                 </div>
             </div>
