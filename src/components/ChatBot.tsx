@@ -13,7 +13,7 @@ export default function ChatBot() {
             <div className="w-full max-w-4xl flex justify-center items-center flex-col">
                 <div className="mb-4 text-center">
                     <h1 className="text-2xl font-extrabold text-white mb-1">FourMind AI</h1>
-                    <p className="text-sm text-gray-400">Sistema de rotación con 5 IAs • Ahorro del 75%</p>
+                    <p className="text-sm text-gray-400">Sistema de rotación con 3 IAs • Ahorro del 75%</p>
                 </div>
 
                 <DeepChat
@@ -110,11 +110,9 @@ export default function ChatBot() {
                     <span className="hidden sm:inline text-gray-600">|</span>
                     <div className="flex items-center gap-2">
                         <span className="text-gray-500">Modelos:</span>
-                        <span>solar</span>
-                        <span>nvidia</span>
-                        <span>DeepSeek</span>
-                        <span>Molmo</span>
-                        <span>Gemini</span>
+                        <span>Trinity Mini</span>
+                        <span>Trinity Large</span>
+                        <span></span>
                     </div>
                 </div>
             </div>
