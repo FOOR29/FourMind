@@ -1,214 +1,208 @@
-# 🌴 FourMind - Sistema Inteligente de Rotación de IAs
-
+# 🌴 FourMind - Rotación inteligente de modelos de IA gratuitos
+ 
 <div align="center">
-
+ 
 ![Next.js](https://img.shields.io/badge/Next.js-16-black?style=for-the-badge&logo=next.js)
 ![React](https://img.shields.io/badge/React-19-blue?style=for-the-badge&logo=react)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-blue?style=for-the-badge&logo=typescript)
 ![OpenRouter](https://img.shields.io/badge/OpenRouter-API-purple?style=for-the-badge)
-
-**Ahorra hasta 400% en costos de IA con rotación inteligente y fallback automático**
-
-[Demo en Vivo](#) · [Reportar Bug](https://github.com/tuusuario/FourMind/issues) · [Solicitar Feature](https://github.com/tuusuario/FourMind/issues)
-
+![License](https://img.shields.io/github/license/FOOR29/FourMind?style=for-the-badge)
+ 
+**Un chat de IA que reparte las conversaciones entre varios modelos gratuitos de OpenRouter y cambia a un modelo de respaldo cuando uno está saturado.**
+ 
+[Demo en vivo](https://four-mind.vercel.app) · [Reportar bug](https://github.com/FOOR29/FourMind/issues) · [Solicitar feature](https://github.com/FOOR29/FourMind/issues)
+ 
 </div>
-
+ 
+> **English summary:** FourMind is an open-source Next.js chat app that rotates requests across several free OpenRouter models and automatically falls back to a backup model when one returns HTTP 429, so the chat keeps answering even when a popular free model is overloaded.
+ 
 ---
-
+ 
 ## 🎯 ¿Por qué FourMind?
-
-FourMind nació de una necesidad real: **reducir costos de tokens** sin sacrificar calidad. En lugar de depender de una sola IA (limitada a 50 requests/día en modo gratuito), implementé un sistema que:
-
-✅ **Rota entre 5 modelos de IA** diferentes cada 2 mensajes  
-✅ **Fallback automático** si un modelo falla (error 429)  
-✅ **Memoria completa** del chat para contexto persistente  
-✅ **400% más capacidad** que usar una sola IA gratis  
-✅ **Ahorro de 40-60%** en costos para empresas que pagan  
-
-### 💡 La Idea
-
-Usar **múltiples modelos gratuitos** de OpenRouter en rotación, distribuyendo la carga y evitando límites de rate-limiting. Cada IA mantiene el contexto completo gracias al sistema de memoria.
-
+ 
+Los modelos gratuitos de OpenRouter son una gran opción para prototipos y proyectos personales, pero los más populares se saturan con frecuencia y responden con error **429 (Too Many Requests)**. Si tu app depende de un solo modelo, el chat deja de responder.
+ 
+FourMind resuelve eso:
+ 
+- ✅ **Rota entre 5 modelos** gratuitos cada 2 mensajes, repartiendo la carga
+- ✅ **Fallback automático**: si un modelo responde 429, la petición se reintenta con un modelo de respaldo
+- ✅ **Memoria completa** de la conversación, así cada modelo conoce el contexto anterior
+- ✅ **Personalidad configurable** mediante el prompt del sistema
+ 
+### ⚠️ Sobre los límites de OpenRouter
+ 
+La rotación **no aumenta tu cuota diaria**. El límite de modelos `:free` es por cuenta y es compartido entre todos los modelos:
+ 
+| Cuenta de OpenRouter | Peticiones por minuto | Peticiones por día |
+|---|---|---|
+| Sin créditos comprados (menos de 10 USD) | 20 | 50 |
+| Con 10 USD o más en créditos comprados | 20 | 1.000 |
+ 
+Lo que sí mejora FourMind es la **disponibilidad**: cuando un modelo concreto está saturado, el usuario igual recibe respuesta. Consulta los límites vigentes en la [documentación de OpenRouter](https://openrouter.ai/docs/api-reference/limits).
+ 
 ---
-
-## 🚀 Características Principales
-
-### 1 Rotación Inteligente de IAs
-
-- Mensaje 1-2 → Llama 3.3 70B
-- Mensaje 3-4 → Gemini Flash
-- Mensaje 5-6 → DeepSeek Chimera
-- Mensaje 7-8 → Devstral 2512
-- Mensaje 9-10 → Xiaomi Mimo
-- Mensaje 11+ → Vuelve a Llama (ciclo infinito)
-
-
-### 2 Sistema de Fallback
-Si un modelo falla (saturación, mantenimiento):
-
-- Intento 1: Gemini Flash → ❌ Error 429
-- Intento 2: Llama 3.2 (Backup) → ✅ Éxito
-- Usuario recibe respuesta sin notar el error
-
-
-### 3 Memoria Contextual
-- **Historial completo** enviado en cada request
-- Cada IA conoce toda la conversación anterior
-- El usuario experimenta una conversación fluida
-
-### 4 Personalidad Costeña
-Sistema de prompts que da personalidad caribeña a todas las IAs:
-- Uso natural de modismos colombianos
-- Tono cálido y cercano
-- Respuestas útiles con sabor local 
-- Puede ser modificable
-
+ 
+## 🚀 Características
+ 
+### 1. Rotación de modelos
+ 
+| Mensajes | Modelo |
+|---|---|
+| 1–2 | Llama 3.3 70B |
+| 3–4 | Gemini Flash |
+| 5–6 | DeepSeek Chimera |
+| 7–8 | Devstral 2512 |
+| 9–10 | Xiaomi Mimo |
+| 11+ | Vuelve a empezar el ciclo |
+ 
+> Los modelos gratuitos de OpenRouter cambian con el tiempo. Revisa la lista en `src/lib/modelRotation.ts` y actualízala con los modelos `:free` disponibles en [openrouter.ai/models](https://openrouter.ai/models?q=free).
+ 
+### 2. Fallback automático
+ 
+```text
+Intento 1: Gemini Flash      → ❌ 429 Too Many Requests
+Intento 2: Llama 3.2 3B      → ✅ Respuesta
+El usuario recibe la respuesta sin ver el error.
+```
+ 
+### 3. Memoria contextual
+ 
+En cada petición se envía el historial completo, así cualquier modelo de la rotación puede continuar la conversación.
+ 
+### 4. Personalidad costeña 🌴
+ 
+El prompt del sistema le da a todos los modelos un tono cálido y caribeño, con modismos colombianos. Puedes cambiarlo por la personalidad que necesites.
+ 
 ---
-
-## 📊 Ahorro Real de Tokens
-
-### Para Usuarios Gratuitos
-| Métrica | 1 IA | FourMind (5 IAs) | Mejora |
-|---------|------|------------------|--------|
-| Requests/día | 50 | 250 | **+400%** |
-| Disponibilidad | Limitada | Alta | **5x mejor** |
-| Tolerancia a fallos | ❌ | ✅ Fallback | **100% uptime** |
-
-### Para Empresas (Escenario Real)
-**Caso: Startup con chatbot de soporte (10,000 mensajes/mes)**
-
-#### Sin FourMind (1 modelo pago)
-- Modelo: GPT-4 Turbo
-- Costo: $0.01 por 1K tokens
-- Promedio: 500 tokens/conversación
-- **Total mensual: $500/mes**
-
-#### Con FourMind (5 modelos gratis + cache)
-- Modelos: OpenRouter free tier
-- Rotación distribuye la carga
-- Cache reduce tokens en 75% [^1]
-- **Total mensual: $125/mes**
-- **Ahorro: 75% ($375/mes = $4,500/año)** 💰
-
-[^1]: Según estudio de 10Clouds sobre optimización de tokens con caching y rotación
-
----
-
-## 🛠️ Stack Tecnológico
-
-- **Frontend:** Next.js 16 (App Router) + React 19
+ 
+## 🛠️ Stack
+ 
+- **Framework:** Next.js 16 (App Router) + React 19
 - **Lenguaje:** TypeScript 5
-- **UI Chat:** DeepChat React (componente customizable)
-- **IA Gateway:** OpenRouter (acceso a 300+ modelos)
-- **Estilos:** Tailwind CSS 3
-- **Deploy:** Vercel (recomendado)
-
+- **UI del chat:** [DeepChat React](https://deepchat.dev/)
+- **Gateway de IA:** [OpenRouter](https://openrouter.ai/)
+- **Estilos:** Tailwind CSS
+- **Deploy:** Vercel
+ 
 ---
-
-## 🏗️ Estructura del Proyecto
-
+ 
+## ⚡ Instalación
+ 
+**Requisitos:** Node.js 20 o superior, [pnpm](https://pnpm.io/) y una API key de [OpenRouter](https://openrouter.ai/keys).
+ 
 ```bash
+git clone https://github.com/FOOR29/FourMind.git
+cd FourMind
+pnpm install
+cp .env.example .env.local
+```
+ 
+Edita `.env.local` y agrega tu API key:
+ 
+```env
+OPENROUTER_API_KEY=tu_api_key_aqui
+```
+ 
+Inicia el servidor de desarrollo:
+ 
+```bash
+pnpm dev
+```
+ 
+Abre [http://localhost:3000](http://localhost:3000).
+ 
+---
+ 
+## 🏗️ Estructura del proyecto
+ 
+```text
 FourMind/
-├── app/
-│   ├── api/
-│   │   └── chat/
-│   │       └── route.ts          # Endpoint principal del chat
-│   ├── page.tsx                  # Página principal
-│   └── layout.tsx
+├── public/
 ├── src/
+│   ├── app/
+│   │   ├── api/
+│   │   │   └── chat/
+│   │   │       └── route.ts       # Endpoint del chat (rotación + fallback)
+│   │   ├── page.tsx               # Página principal
+│   │   └── layout.tsx
 │   ├── components/
-│   │   └── ChatBot.tsx           # Componente del chat (DeepChat)
+│   │   └── ChatBot.tsx            # Componente del chat (DeepChat)
 │   └── lib/
-│       ├── modelRotation.ts      # Lógica de rotación de IAs
-│       └── chatMemory.ts         # Sistema de memoria contextual
-├── .env.local                    # Variables de entorno (NO subir a Git)
-├── .env.example                  # Ejemplo de configuración
+│       ├── modelRotation.ts       # Lógica de rotación de modelos
+│       └── chatMemory.ts          # Formato del historial para OpenRouter
+├── .env.example                   # Plantilla de variables de entorno
+├── LICENSE
 ├── package.json
 └── README.md
 ```
-<br>
-
-## 🧠 Cómo Funciona
-
-
-1. **Usuario envía mensaje**
-```bash
-"Hola" → Frontend (DeepChat)
-```
-
-2. **Rotación automática**
-```bash
-// lib/modelRotation.ts
-getCurrentModel() → "meta-llama/llama-3.3-70b-instruct:free"
-```
-
-3. **Memoria contextual**
-```bash
-// lib/chatMemory.ts
-formatMessagesForOpenRouter([
-  { role: "system", content: "Eres un asistente costeño..." },
-  { role: "user", content: "Hola" }
-])
-```
-
-4. **Llamada a OpenRouter**
-```bash
-// app/api/chat/route.ts
-POST https://openrouter.ai/api/v1/chat/completions
-```
-
-5. **Manejo de errores con fallback**
-```bash
+ 
+---
+ 
+## 🧠 Cómo funciona
+ 
+1. El usuario envía un mensaje desde el componente de DeepChat.
+2. `getCurrentModel()` elige el modelo según el turno de la conversación.
+3. `formatMessagesForOpenRouter()` arma el historial con el prompt del sistema.
+4. `src/app/api/chat/route.ts` llama a `https://openrouter.ai/api/v1/chat/completions`.
+5. Si la respuesta es `429`, se reintenta con el modelo de respaldo.
+6. La respuesta vuelve al chat.
+ 
+```ts
 if (response.status === 429) {
-  // Modelo principal saturado
-  useFallbackModel() → "llama-3.2-3b-instruct:free"
+  // Modelo principal saturado: usar el de respaldo
+  return callModel(FALLBACK_MODEL, messages);
 }
 ```
-
-6. **Respuesta al usuario**
-```bash
-NextResponse.json({ text: "¡Qué más parcero!..." })
-```
-
+ 
 ---
-
+ 
 ## 📈 Roadmap
- - Sistema de rotación básico
-
- - Fallback automático
-
- - Memoria contextual
-
- - Streaming de respuestas
-
- - Dashboard de estadísticas
-
- - Selector manual de modelo
-
- - Integración con más providers
-
- - Sistema de votación de respuestas
-
- - API pública
+ 
+- [x] Rotación básica de modelos
+- [x] Fallback automático ante errores 429
+- [x] Memoria contextual
+- [ ] Streaming de respuestas
+- [ ] Reintentos con backoff exponencial y respeto del header `Retry-After`
+- [ ] Selector manual de modelo
+- [ ] Dashboard de estadísticas de uso
+- [ ] Soporte para más proveedores
+- [ ] Sistema de votación de respuestas
+- [ ] Publicar la lógica de rotación como paquete npm reutilizable
+ 
 ---
-
+ 
+## 🤝 Contribuir
+ 
+¡Las contribuciones son bienvenidas!
+ 
+1. Haz un fork del repositorio
+2. Crea una rama: `git switch -c feat/mi-mejora`
+3. Haz commit de tus cambios: `git commit -m "feat: mi mejora"`
+4. Sube la rama: `git push origin feat/mi-mejora`
+5. Abre un Pull Request
+ 
+---
+ 
+## 📄 Licencia
+ 
+Distribuido bajo la licencia incluida en el archivo [LICENSE](LICENSE).
+ 
+---
+ 
 ## 👤 Autor
-Forlan Ordoñez - @FOOR29
-
-Proyecto Link: https://github.com/FOOR29/FourMind
-
-
+ 
+**Forlán Ordoñez** - [@FOOR29](https://github.com/FOOR29)
+ 
 ## 🙏 Agradecimientos
-- OpenRouter por el acceso a modelos gratuitos
-
-- DeepChat por el componente de chat
-
-- Vercel por el hosting
-
-- Meta, Google, Mistral, DeepSeek y Xiaomi por los modelos de IA
-
+ 
+- [OpenRouter](https://openrouter.ai/) por el acceso a modelos gratuitos
+- [DeepChat](https://deepchat.dev/) por el componente de chat
+- [Vercel](https://vercel.com/) por el hosting
+- Meta, Google, Mistral, DeepSeek y Xiaomi por los modelos
+ 
 <div align="center">
-
+ 
 Hecho con ❤️ en Barranquilla, Colombia 🌴
-
+ 
 </div>
+ 
