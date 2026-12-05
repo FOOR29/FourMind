@@ -1,6 +1,12 @@
 {
   "name": "fourmind",
   "version": "0.1.0",
+  "description": "Chat de IA que rota entre modelos gratuitos de OpenRouter con fallback automático",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/FOOR29/FourMind.git"
+  },
   "private": true,
   "scripts": {
     "dev": "next dev",
