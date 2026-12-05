@@ -1,164 +1,109 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { getCurrentModel, getNextModels, getModelDisplayName } from '@/src/lib/modelRotation';
-import { formatMessagesForOpenRouter, COSTENO_SYSTEM_PROMPT } from '@/src/lib/chatMemory';
+import { NextRequest, NextResponse } from "next/server";
+import { getModelOrder } from "@/src/lib/modelRotation";
+import { formatMessagesForOpenRouter, COSTENO_SYSTEM_PROMPT } from "@/src/lib/chatMemory";
+import type { FreeModel } from "@/src/lib/config/models";
+import type { ChatMessage, IncomingMessage } from "@/src/types";
 
-/**
- * Llama a OpenRouter con un modelo específico
- */
+const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
+
+/** Tiempo máximo de espera por modelo antes de pasar al siguiente. */
+const REQUEST_TIMEOUT_MS = 20_000;
+
+const SATURATED_MESSAGE =
+  "Ombe, una disculpa pero las IAs están saturadas ahorita. Dale un ratico y vuelve a intentar.";
+const GENERIC_ERROR_MESSAGE = "Eche, algo salió mal por acá. Intenta de nuevo, ¿dale?";
+
+type AttemptResult =
+  | { ok: true; content: string }
+  | { ok: false; status?: number; reason: string };
+
+/** Llama a OpenRouter con un modelo y devuelve el texto o el motivo del fallo. */
 async function callOpenRouter(
-  model: string,
-  messages: any[],
+  model: FreeModel,
+  messages: ChatMessage[],
   apiKey: string
-) {
-  const response = await fetch(
-    'https://openrouter.ai/api/v1/chat/completions',
-    {
-      method: 'POST',
+): Promise<AttemptResult> {
+  try {
+    const response = await fetch(OPENROUTER_URL, {
+      method: "POST",
       headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${apiKey}`,
-        'HTTP-Referer': process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000',
-        'X-Title': 'FourMind ChatBot'
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${apiKey}`,
+        "HTTP-Referer": process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
+        "X-Title": "FourMind ChatBot",
       },
       body: JSON.stringify({
-        model: model,
-        messages: messages,
+        model: model.id,
+        messages,
         max_tokens: 400,
-        temperature: 0.7
-      })
+        temperature: 0.7,
+      }),
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    });
+
+    if (!response.ok) {
+      return { ok: false, status: response.status, reason: `HTTP ${response.status}` };
     }
-  );
 
-  return response;
-}
+    const data = await response.json();
+    const content: unknown = data?.choices?.[0]?.message?.content;
 
-/**
- * Valida que la respuesta tenga contenido REAL
- */
-function validateResponse(content: any): boolean {
-  return typeof content === 'string' && content.trim().length > 0;
+    if (typeof content !== "string" || content.trim().length === 0) {
+      return { ok: false, reason: "respuesta vacía" };
+    }
+
+    return { ok: true, content };
+  } catch (error) {
+    const reason = error instanceof Error ? error.name : "error desconocido";
+    return { ok: false, reason };
+  }
 }
 
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json();
-    const messages = body.messages || [];
+    const body = await req.json().catch(() => null);
+    const messages: IncomingMessage[] = Array.isArray(body?.messages) ? body.messages : [];
 
-    console.log('Mensajes recibidos:', messages.length);
-
-    if (!messages || messages.length === 0) {
-      return NextResponse.json(
-        { error: 'No hay mensajes' },
-        { status: 400 }
-      );
+    if (messages.length === 0) {
+      return NextResponse.json({ error: "No hay mensajes" }, { status: 400 });
     }
 
-    // ==== VERIFICAR API KEY =====
-    const openRouterKey = process.env.OPENROUTER_API_KEY;
-
-    if (!openRouterKey) {
-      console.error('No hay API key de OpenRouter');
-      return NextResponse.json(
-        { error: 'No API key configured' },
-        { status: 500 }
-      );
+    const apiKey = process.env.OPENROUTER_API_KEY;
+    if (!apiKey) {
+      console.error("Falta la variable OPENROUTER_API_KEY");
+      return NextResponse.json({ error: "No API key configured" }, { status: 500 });
     }
 
-    // ===== FORMATEAR MENSAJES =====
-    const formattedMessages = formatMessagesForOpenRouter(
-      messages,
-      COSTENO_SYSTEM_PROMPT
-    );
+    const formattedMessages = formatMessagesForOpenRouter(messages, COSTENO_SYSTEM_PROMPT);
+    const userMessageCount = formattedMessages.filter((m) => m.role === "user").length;
 
-    console.log('Mensajes formateados:', formattedMessages.length);
+    if (userMessageCount === 0) {
+      return NextResponse.json({ error: "No hay mensajes del usuario" }, { status: 400 });
+    }
 
-    let aiResponse: string | null = null;
-    let successModel = '';
+    // Primero el modelo que toca por rotación; luego los demás como fallback.
+    for (const [attempt, model] of getModelOrder(userMessageCount).entries()) {
+      const result = await callOpenRouter(model, formattedMessages, apiKey);
 
-    // ===== ESTRATEGIA DE FALLBACK CIRCULAR INTELIGENTE =====
-
-    // Modelo rotado actual
-    const currentModel = getCurrentModel();
-    const currentModelName = getModelDisplayName(currentModel);
-
-    console.log(`Intento 1 - Modelo rotado: ${currentModelName}`);
-
-    try {
-      const response = await callOpenRouter(currentModel, formattedMessages, openRouterKey);
-
-      if (response.ok) {
-        const data = await response.json();
-        const content = data.choices?.[0]?.message?.content;
-
-        if (validateResponse(content)) {
-          aiResponse = content;
-          successModel = currentModelName;
-          console.log(`✅ Éxito con modelo rotado: ${currentModelName}`);
-        } else {
-          console.log(`⚠️ Modelo rotado retornó respuesta vacía`);
-        }
-      } else {
-        console.log(`⚠️ Modelo rotado falló (${response.status})`);
+      if (result.ok) {
+        console.info(`Respuesta de ${model.name} (intento ${attempt + 1})`);
+        return NextResponse.json({ text: result.content });
       }
-    } catch (error) {
-      console.log('⚠️ Error en modelo rotado:', error);
-    }
 
-    // Siguientes modelos en orden circular
-    if (!aiResponse) {
-      const nextModels = getNextModels(3); // Máximo 3 fallbacks
+      console.warn(`${model.name} falló: ${result.reason}`);
 
-      for (let i = 0; i < nextModels.length; i++) {
-        const fallbackModel = nextModels[i];
-        const fallbackName = getModelDisplayName(fallbackModel);
-        const attemptNumber = i + 2; // Empieza en 2 porque 1 fue el modelo rotado
-
-        console.log(`🔄 Intento ${attemptNumber} - Siguiente en lista: ${fallbackName}`);
-
-        try {
-          const response = await callOpenRouter(fallbackModel, formattedMessages, openRouterKey);
-
-          if (response.ok) {
-            const data = await response.json();
-            const content = data.choices?.[0]?.message?.content;
-
-            if (validateResponse(content)) {
-              aiResponse = content;
-              successModel = `${fallbackName} (Fallback ${i + 1})`;
-              console.log(`✅ Éxito con fallback ${i + 1}: ${fallbackName}`);
-              break;
-            } else {
-              console.log(`⚠️ Fallback ${i + 1} retornó respuesta vacía`);
-            }
-          } else {
-            console.log(`⚠️ Fallback ${i + 1} falló (${response.status})`);
-          }
-        } catch (error) {
-          console.log(`⚠️ Error en fallback ${i + 1}:`, error);
-        }
+      // 401/402: la API key es inválida o la cuenta no tiene saldo.
+      // Ningún otro modelo va a funcionar, así que no se gastan más intentos.
+      if (result.status === 401 || result.status === 402) {
+        console.error("Revisa la API key o el saldo de OpenRouter");
+        return NextResponse.json({ text: GENERIC_ERROR_MESSAGE });
       }
     }
 
-    // =====  SI TODO FALLÓ (intentó 4 modelos) =====
-    if (!aiResponse) {
-      console.error('❌ Todos los modelos fallaron (4 intentos)');
-      return NextResponse.json({
-        text: 'Ombe mijo, una disculpa pero las IAs están saturadas ahorita. Dale un ratico y vuelve a intentar, va pa esa'
-      });
-    }
-
-    // =====  RESPUESTA EXITOSA =====
-    console.log(`🎯 Respuesta final de: ${successModel}`);
-
-    return NextResponse.json({
-      text: aiResponse
-    });
-
+    console.error("Todos los modelos fallaron");
+    return NextResponse.json({ text: SATURATED_MESSAGE });
   } catch (error) {
-    console.error('❌ Error general:', error);
-
-    return NextResponse.json({
-      text: 'Eche, algo salió mal por acá. Intenta de nuevo, ¿dale?'
-    });
+    console.error("Error general en /api/chat:", error);
+    return NextResponse.json({ text: GENERIC_ERROR_MESSAGE });
   }
 }
