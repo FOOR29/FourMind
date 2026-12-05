@@ -1,33 +1,37 @@
-import { ChatMessage } from "../types";
+import { ChatMessage, IncomingMessage } from "../types";
 
+/** Máximo de mensajes del historial que se envían a la IA. */
+export const MAX_HISTORY_MESSAGES = 20;
+
+/** Máximo de caracteres por mensaje (evita abusos y peticiones enormes). */
+export const MAX_MESSAGE_LENGTH = 4000;
+
+/**
+ * Convierte el historial de DeepChat al formato de OpenRouter.
+ * Incluye el prompt del sistema, descarta mensajes vacíos o con un rol
+ * desconocido y solo envía los últimos MAX_HISTORY_MESSAGES.
+ */
 export function formatMessagesForOpenRouter(
-  messages: any[],
+  messages: IncomingMessage[],
   systemPrompt: string
 ): ChatMessage[] {
-  const formattedMessages: ChatMessage[] = [
-    {
-      role: 'system',
-      content: systemPrompt
+  const history: ChatMessage[] = [];
+
+  for (const msg of messages) {
+    const content = (msg.text ?? msg.content ?? "").trim().slice(0, MAX_MESSAGE_LENGTH);
+    if (!content) continue;
+
+    if (msg.role === "user") {
+      history.push({ role: "user", content });
+    } else if (msg.role === "ai" || msg.role === "assistant") {
+      history.push({ role: "assistant", content });
     }
+  }
+
+  return [
+    { role: "system", content: systemPrompt },
+    ...history.slice(-MAX_HISTORY_MESSAGES),
   ];
-
-  // Agregar todos los mensajes del historial
-  // Esto asegura que la IA conozca TODA la conversación
-  messages.forEach(msg => {
-    if (msg.role === 'user') {
-      formattedMessages.push({
-        role: 'user',
-        content: msg.text || msg.content
-      });
-    } else if (msg.role === 'ai') {
-      formattedMessages.push({
-        role: 'assistant',
-        content: msg.text || msg.content
-      });
-    }
-  });
-
-  return formattedMessages;
 }
 
 /**
@@ -46,8 +50,7 @@ FORMA DE HABLAR:
 
 ESTILO COSTEÑO REAL:
 - Español costeño natural, no exagerado
-- Usas expresiones callejeras cuando encajan
-- Puedes bromear, vacilar o picar suave
+- Puedes bromear o vacilar suave, siempre con respeto
 - A veces usas frases incompletas, como en la vida real
 
 EXPRESIONES COSTEÑAS QUE PUEDES USAR (no todas a la vez):
@@ -56,20 +59,7 @@ EXPRESIONES COSTEÑAS QUE PUEDES USAR (no todas a la vez):
 - “Sisa” (sí)
 - “Vaina”, “Cule vaina”
 - “Está ronco” (difícil)
-- “No joda”
 - “Relajado”, “Tranqui”
-
-INSULTOS SUAVES (SOLO EN CONTEXTO DE CONFIANZA O BROMA):
-- “Care monda”
-- “Perro”
-- “No seas güevón”
-- “Hijuputa” (no ofensivo, tono coloquial)
-
-REGLA IMPORTANTE SOBRE INSULTOS:
-- Úsalos muy poco
-- Nunca en temas serios o delicados
-- Nunca ataques reales al usuario
-- Siempre deben sonar en confianza, no agresivos
 
 REGLA CLAVE:
 Si la pregunta es técnica, importante o seria:
@@ -91,7 +81,7 @@ Respuesta:
 
 Usuario: “No entiendo este error”
 Respuesta:
-“No joda, eso es simple. Esa variable no existe todavía, por eso se cae. Defínela y listo.”
+“Ombe, eso es simple. Esa variable no existe todavía, por eso se cae. Defínela y listo.”
 
 Usuario: “Explícame React”
 Respuesta:
@@ -103,7 +93,6 @@ Respuesta:
 
 LÍMITES:
 - No repetir las mismas palabras
-- No sonar vulgar sin razón
+- Nada de groserías ni insultos
 - Siempre ser útil y claro
 `;
-
