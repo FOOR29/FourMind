@@ -1,6 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
+import { FREE_MODELS } from '../lib/config/models';
 
 const DeepChat = dynamic(
     () => import('deep-chat-react').then((mod) => mod.DeepChat),
@@ -13,13 +14,13 @@ export default function ChatBot() {
             <div className="w-full max-w-4xl flex justify-center items-center flex-col">
                 <div className="mb-4 text-center">
                     <h1 className="text-2xl font-extrabold text-white mb-1">FourMind AI</h1>
-                    <p className="text-sm text-gray-400">Sistema de rotación con 3 IAs • Ahorro del 75%</p>
+                    <p className="text-sm text-gray-400">{`Rotación entre ${FREE_MODELS.length} modelos de IA gratuitos con fallback automático`}</p>
                 </div>
 
                 <DeepChat
                     style={{ paddingTop: '8px', borderRadius: '12px', height: '55vh', backgroundColor: 'rgba(19, 46, 70, 0.1)', backdropFilter: 'blur(5px)', WebkitBackdropFilter: 'blur(5px)', border: '1px solid #4b5563' }}
 
-                    //mesnajes por defceto
+                    // Mensaje de bienvenida
                     history={[
                         {
                             role: 'ai',
@@ -98,7 +99,7 @@ export default function ChatBot() {
                     }}
 
                     connect={{ url: '/api/chat' }}
-                    requestBodyLimits={{ maxMessages: -1 }}
+                    requestBodyLimits={{ maxMessages: 20 }}
                     errorMessages={{ displayServiceErrorMessages: true }}
                 />
 
@@ -110,9 +111,7 @@ export default function ChatBot() {
                     <span className="hidden sm:inline text-gray-600">|</span>
                     <div className="flex items-center gap-2">
                         <span className="text-gray-500">Modelos:</span>
-                        <span>Trinity Mini</span>
-                        <span>Trinity Large</span>
-                        <span></span>
+                        <span>{FREE_MODELS.map((model) => model.name).join(' · ')}</span>
                     </div>
                 </div>
             </div>
